@@ -312,7 +312,7 @@ def identify_image(image):
     correct=len(best["catalog_ids"])   # Simulator ground truth
     )
 
-    return best
+    return best, centroids
 # --------------------------------------------------------
 # Print Results
 # --------------------------------------------------------
@@ -437,7 +437,26 @@ def main():
 
     image = load_image(image_path)
 
+    Path("results").mkdir(exist_ok=True)
+    prepared = np.clip(image,0,255).astype(np.uint8)
+    cv2.imwrite("results/prepared_image.png", prepared)
+    print("Prepared image saved : results/prepared_image.png")
+
     result = identify_image(image)
+
+    if result is None:
+        print("\nIdentification Failed.")
+        print(f"\nExecution Time : {time.perf_counter()-start_time:.4f} sec")
+        return
+
+    result, centroids = result
+
+    detected = cv2.cvtColor(prepared, cv2.COLOR_GRAY2BGR)
+    for star in centroids:
+        cv2.circle(detected,(int(star["x"]),int(star["y"])),5,(0,255,0),1)
+    cv2.imwrite("results/detected_stars.png",detected)
+    print("Detected stars image saved : results/detected_stars.png")
+
 
     elapsed = time.perf_counter() - start_time
 
@@ -449,6 +468,14 @@ def main():
         return
 
     print_results(result)
+
+    identified = detected.copy()
+    for obs,cat in zip(result["observed_indices"],result["catalog_ids"]):
+        x=int(centroids[obs]["x"]); y=int(centroids[obs]["y"])
+        cv2.circle(identified,(x,y),8,(255,0,0),2)
+        cv2.putText(identified,str(cat),(x+8,y-8),cv2.FONT_HERSHEY_SIMPLEX,0.45,(0,0,255),1,cv2.LINE_AA)
+    cv2.imwrite("results/identified_stars.png",identified)
+    print("Final identification image saved : results/identified_stars.png")
 
     print(f"\nExecution Time : {elapsed:.4f} sec")
 
