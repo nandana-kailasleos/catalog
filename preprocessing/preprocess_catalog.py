@@ -96,4 +96,3 @@ print(f"Location : {OUTPUT_FILE}")
 
 print()
 
-print(catalog.head())

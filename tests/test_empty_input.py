@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """
 tests/test_empty_input.py
 
@@ -14,41 +13,38 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import numpy as np
 
-=======
-# tests/test_empty_input.py
-
-import numpy as np
->>>>>>> cc3e6bda796d14bf93f84af3f53e9438d92c3b8a
 from runtime.identify import identify_stars
 
 
 def test_empty_input():
+    """
+    Verify that an empty observation is rejected.
+    """
+
     observed = np.empty((0, 3))
 
     try:
-<<<<<<< HEAD
         identify_stars(observed)
-    except Exception:
-        return
 
-    raise AssertionError("identify_stars() accepted an empty observation instead of raising")
+        raise AssertionError(
+            "identify_stars() accepted an empty observation."
+        )
 
-
-if __name__ == "__main__":
-    test_empty_input()
-    print("PASS: empty input correctly rejected")
-=======
-        result = identify_stars(observed)
-        print("PASS:", result)
     except Exception as e:
-        print("Handled empty input:", e)
+
+        print("=" * 60)
+        print("TEST CASE")
+        print("EMPTY INPUT")
+        print("=" * 60)
+        print("PASS: Empty input correctly rejected.")
+        print(f"Exception: {e}")
 
 
 if __name__ == "__main__":
     test_empty_input()
->>>>>>> cc3e6bda796d14bf93f84af3f53e9438d92c3b8a

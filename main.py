@@ -73,21 +73,46 @@ def load_image(filename):
         return image
 
     # ======================================================
+    # NUMPY IMAGE (.npy)
+    # ======================================================
+
+    elif suffix == ".npy":
+
+        image = np.load(filename)
+
+        image = image.astype(np.float32)
+
+        print("Loaded NumPy image")
+
+        return image
+
+    # ======================================================
     # PNG / JPG IMAGE
     # ======================================================
 
-    image = imageio.imread(filename)
+    elif suffix in [".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"]:
 
-    if image.ndim == 3:
-        image = image.mean(axis=2)
+        image = imageio.imread(filename)
 
-    image = image.astype(np.float32)
+        if image.ndim == 3:
+            image = image.mean(axis=2)
 
-    print("Loaded PNG/JPG image")
+        image = image.astype(np.float32)
 
-    return image
+        print("Loaded PNG/JPG image")
 
+        return image
 
+    # ======================================================
+    # UNSUPPORTED FORMAT
+    # ======================================================
+
+    else:
+
+        raise ValueError(
+            f"Unsupported image format: {suffix}\n"
+            "Supported formats: .fits, .npy, .png, .jpg, .jpeg, .bmp, .tif"
+        )
 # --------------------------------------------------------
 # Complete Pipeline
 # --------------------------------------------------------

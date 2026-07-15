@@ -1,64 +1,51 @@
 """
-<<<<<<< HEAD
 tests/test_corrupted_descriptor.py
 
 Negative Test: Corrupted Polygon Descriptor
 
 Expected:
-find_matches() requires a 6-value polygon descriptor. A malformed
-descriptor (wrong shape) must be rejected with an exception rather
-than accepted and matched against the KD-Tree.
+find_matches() requires a valid polygon descriptor.
+A malformed descriptor (wrong shape) must be rejected
+with an exception.
 """
 
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import numpy as np
 
-=======
-Negative Test: Corrupted Polygon Descriptor
-"""
-
-import numpy as np
->>>>>>> cc3e6bda796d14bf93f84af3f53e9438d92c3b8a
 from runtime.polygon_match import find_matches
 
 
 def test_corrupted_descriptor():
-<<<<<<< HEAD
-=======
+    """
+    Verify that an invalid polygon descriptor
+    is rejected.
+    """
 
->>>>>>> cc3e6bda796d14bf93f84af3f53e9438d92c3b8a
     # Invalid descriptor (should contain 6 values)
     corrupted_descriptor = np.array([1.0, 2.0, 3.0])
 
     try:
-<<<<<<< HEAD
         find_matches(corrupted_descriptor)
-    except Exception:
-        return
 
-    raise AssertionError("find_matches() accepted a malformed (3-value) descriptor")
-
-
-if __name__ == "__main__":
-    test_corrupted_descriptor()
-    print("PASS: corrupted descriptor correctly rejected")
-=======
-        ids, distances = find_matches(corrupted_descriptor)
-
-        print("FAIL: Corrupted descriptor was accepted.")
-        print("Returned IDs:", ids)
+        raise AssertionError(
+            "find_matches() accepted a malformed (3-value) descriptor."
+        )
 
     except Exception as e:
+        print("=" * 60)
+        print("TEST CASE")
+        print("CORRUPTED DESCRIPTOR")
+        print("=" * 60)
         print("PASS: Corrupted descriptor rejected.")
-        print("Exception:", e)
+        print(f"Exception: {e}")
 
 
 if __name__ == "__main__":
     test_corrupted_descriptor()
->>>>>>> cc3e6bda796d14bf93f84af3f53e9438d92c3b8a

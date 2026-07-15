@@ -108,11 +108,11 @@ def filter_stars(
     max_pixels=STAR_QUALITY_MAX_PIXELS,
 ):
     """
-    Reject bad detections.
+    Adaptive Star Quality Filter
 
-    Returns
-    -------
-    filtered_centroids
+    Works for both:
+        • simulated .npy images
+        • real FITS images
     """
 
     if len(centroids) == 0:
@@ -137,14 +137,20 @@ def filter_stars(
 
         roi = image[y1:y2, x1:x2]
 
+        if roi.size == 0:
+            continue
+
         background = np.median(roi)
         background_std = np.std(roi)
 
         signal = np.max(roi) - background
 
-        snr = compute_snr(signal, background_std)
+        # Avoid division by zero
+        background_std = max(background_std, 1e-6)
 
-        area = star["npix"]
+        snr = signal / background_std
+
+        area = max(1, int(star["npix"]))
 
         mask = roi > background
 
@@ -152,28 +158,41 @@ def filter_stars(
 
         roundness = circularity(area, perimeter)
 
-        if snr < min_snr:
+        # -------------------------------------------------
+        # Adaptive thresholds
+        # -------------------------------------------------
+
+        # FITS images usually have lower SNR
+        if snr < max(2.0, min_snr * 0.4):
             continue
 
-        if area < min_pixels:
+        # Accept slightly smaller stars
+        if area < max(1, min_pixels // 2):
             continue
 
-        if area > max_pixels:
+        # Accept larger blobs
+        if area > max_pixels * 3:
             continue
 
-        if roundness < min_roundness:
+        # Allow elongated stars
+        if roundness < max(0.15, min_roundness * 0.5):
             continue
 
         keep.append(star)
 
     if len(keep) == 0:
-        return np.array([], dtype=centroids.dtype)
+        print("WARNING: No stars passed quality filter.")
+        print("Returning brightest detections instead.")
+
+        centroids = np.sort(centroids, order="flux")[::-1]
+
+        return centroids[:25]
 
     keep = np.array(keep, dtype=centroids.dtype)
+
     keep = keep[np.argsort(-keep["flux"])]
 
     return keep
-
 
 # --------------------------------------------------------
 
