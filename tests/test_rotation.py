@@ -1,15 +1,4 @@
-"""
-tests/test_rotation.py
 
-TEST CASE 7
-
-Rotation Invariance Test
-
-Expected:
-Rotating the observed star vectors should NOT change the
-identified catalog star IDs because the algorithm uses
-inter-star angular geometry, not absolute orientation.
-"""
 
 import sys
 from pathlib import Path
@@ -25,10 +14,7 @@ from config import CACHE_FOV
 
 
 def test_rotation_invariance():
-    """
-    Verify that rotating the observed vectors does not
-    change the identified catalog stars.
-    """
+    
 
     print("=" * 60)
     print("TEST CASE 7")

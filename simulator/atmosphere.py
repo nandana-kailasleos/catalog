@@ -32,40 +32,7 @@ def apply_atmosphere(
     vignetting=VIGNETTING,
     noise_sigma=NOISE_SIGMA,
 ):
-    """
-    High-fidelity daylight SWIR atmospheric model.
-
-    Parameters
-    ----------
-    optical_image : ndarray
-        Optical image in photons.
-
-    transmission : float
-        Beer-Lambert atmospheric transmission.
-
-    daylight_background : float
-        Mean daylight SWIR background.
-
-    gradient_strength : float
-        Vertical sky brightness gradient.
-
-    haze_strength : float
-        Atmospheric haze level.
-
-    turbulence_sigma : float
-        Turbulence standard deviation.
-
-    vignetting : float
-        Lens vignetting strength.
-
-    noise_sigma : float
-        Gaussian sensor/background noise.
-
-    Returns
-    -------
-    ndarray
-        Atmospheric image.
-    """
+    
 
     image = optical_image.astype(np.float32).copy()
 

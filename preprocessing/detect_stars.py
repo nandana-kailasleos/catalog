@@ -1,24 +1,4 @@
-"""
-detect_stars.py
 
-Detect stars from an astronomical image.
-
-Pipeline
-
-Image
-    │
-Gaussian Blur
-    │
-Adaptive Threshold
-    │
-Blob Detection
-    │
-Centroid Extraction
-    │
-Brightness Measurement
-    │
-Save Centroids
-"""
 
 from pathlib import Path
 

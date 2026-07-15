@@ -1,20 +1,3 @@
-"""
-polygon_verify.py
-
-Polygon Verification
-
-Pipeline
-
-Candidate Star IDs
-        │
-Polygon Residual Verification
-        │
-Brightness Verification
-        │
-Combined Scoring
-        │
-Verified Candidates
-"""
 
 from pathlib import Path
 from itertools import combinations
@@ -90,13 +73,7 @@ print(f"Magnitude Column : {MAG_COLUMN}")
 # ============================================================
 
 def angle_between(v1, v2):
-    """
-    Angular separation between two unit vectors.
-
-    Returns
-    -------
-    degrees
-    """
+    
 
     dot = np.clip(
 
@@ -120,15 +97,7 @@ def angle_between(v1, v2):
 # ============================================================
 
 def compute_polygon_angles(vectors):
-    """
-    Computes every pairwise angle inside a polygon.
-
-    Works for
-
-    • Triangle
-    • Pyramid
-    • Larger polygons
-    """
+   
 
     angles = []
 
@@ -174,15 +143,7 @@ def polygon_residual(
     catalog_ids,
 
 ):
-    """
-    Compute RMS geometric error between
-
-    observed polygon
-
-    and
-
-    catalog polygon.
-    """
+    
 
     obs_vectors = np.asarray([
 
@@ -231,14 +192,7 @@ def brightness_similarity(
     candidate,
     centroids=None,
 ):
-    """
-    Compare observed brightness ranking with
-    catalog magnitude ranking.
-
-    Returns
-    -------
-    score between 0 and 1
-    """
+    
 
     if centroids is None:
         return 1.0
@@ -330,14 +284,6 @@ def verify_candidates(
     residual_threshold=0.05,
 
 ):
-    """
-    Verify every candidate returned by
-    Triangle Match or Identify.py
-
-    Returns
-    -------
-    verified candidate list
-    """
 
     if candidates is None:
 
@@ -431,17 +377,7 @@ def verify_candidates(
 # ============================================================
 
 def best_candidate(verified_candidates):
-    """
-    Return the highest-ranked verified candidate.
-
-    Parameters
-    ----------
-    verified_candidates : list
-
-    Returns
-    -------
-    dict or None
-    """
+    
 
     if not verified_candidates:
         return None
@@ -506,10 +442,7 @@ def print_candidate_scores(verified_candidates):
 # ============================================================
 
 def verification_statistics(verified_candidates):
-    """
-    Compute verification statistics.
-    """
-
+   
     if len(verified_candidates) == 0:
 
         return {

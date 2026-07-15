@@ -1,15 +1,3 @@
-# ============================================================
-# pyramid_search.py — Step 5b (runtime)
-#
-# Searches the Pyramid database for catalog star quadruples whose
-# (largest_edge, ratio1, ratio2) descriptor matches an observed
-# quadruple within tolerance.
-#
-# Loaded lazily (same pattern as runtime/kvector_search.py) so
-# importing this module doesn't fail just because the database
-# hasn't been built yet — it only loads on first search_pyramid()
-# call, and reload() can force a refresh after a rebuild.
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -61,22 +49,7 @@ def _ensure_loaded():
 
 
 def search_pyramid(edge, r1, r2, edge_tol=0.003, ratio_tol=0.02):
-    """
-    Find catalog star quadruples whose pyramid descriptor is within
-    tolerance of an observed (edge, r1, r2) descriptor.
-
-    Parameters
-    ----------
-    edge      : float — observed largest angular edge, radians
-    r1        : float — observed ratio1 = second-largest / largest edge
-    r2        : float — observed ratio2 = third-largest / largest edge
-    edge_tol  : float — tolerance on the largest edge, radians
-    ratio_tol : float — tolerance on the edge ratios
-
-    Returns
-    -------
-    List of (star1, star2, star3, star4) catalog row-index tuples.
-    """
+    
     _ensure_loaded()
 
     mask = (

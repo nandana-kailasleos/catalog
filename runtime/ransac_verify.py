@@ -1,14 +1,4 @@
-"""
-ransac_verify.py
 
-Pipeline
-
-Weighted Voting
-        │
-RANSAC Verification
-        │
-Verified Best Candidate
-"""
 
 from itertools import combinations
 
@@ -27,27 +17,7 @@ def ransac_verify(
     residual_threshold=0.02,
     min_inliers=1,
 ):
-    """
-    Verify candidates using geometric consistency.
-
-    Parameters
-    ----------
-    candidates : list
-        Output from weighted_vote().
-
-    observed_vectors : ndarray
-        Camera unit vectors.
-
-    residual_threshold : float
-        Maximum polygon residual.
-
-    min_inliers : int
-        Minimum acceptable inliers.
-
-    Returns
-    -------
-    dict | None
-    """
+    
 
     if candidates is None:
         return None

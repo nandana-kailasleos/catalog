@@ -1,8 +1,4 @@
-"""
-monte_carlo.py
 
-Monte Carlo Evaluation
-"""
 
 import sys
 import time
@@ -19,9 +15,7 @@ def monte_carlo_test(
     identify_function,
     trials=1000,
 ):
-    """
-    Run Monte Carlo evaluation.
-    """
+    
 
     successes = 0
     failures = 0

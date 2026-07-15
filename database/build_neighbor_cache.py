@@ -1,11 +1,3 @@
-# ============================================================
-# build_neighbor_cache.py
-#
-# Build nearest-neighbor cache for every catalog star.
-#
-# Output:
-#     database/neighbor_cache.npy
-# ============================================================
 
 import numpy as np
 from pathlib import Path

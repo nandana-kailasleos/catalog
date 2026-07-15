@@ -1,25 +1,3 @@
-# ============================================================
-# build_pyramid.py — Step 4b (Pyramid)
-#
-# Builds the Pyramid database from the FOV-restricted star subset
-# produced by preprocessing/filter_catalog.py.
-#
-# Inputs  (from config.py)
-# -------------------------
-# CACHE_FOV       — (n,3) unit vectors of stars inside the FOV
-# CACHE_FOV_IDX   — (n,)  their row indices into the filtered catalog
-#
-# Output (from config.py)
-# ------------------------
-# PYRAMID_DB_FILE — pyramid_db.npz
-#
-# Stored arrays
-# -------------
-# largest_edge, ratio1, ratio2, star1, star2, star3, star4
-#
-# Run after preprocessing/filter_catalog.py. Re-run whenever the
-# FOV subset (boresight or FOV angle) changes.
-# ============================================================
 
 import sys
 from pathlib import Path

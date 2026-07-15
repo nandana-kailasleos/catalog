@@ -1,13 +1,4 @@
-"""
-tests/test_corrupted_descriptor.py
 
-Negative Test: Corrupted Polygon Descriptor
-
-Expected:
-find_matches() requires a valid polygon descriptor.
-A malformed descriptor (wrong shape) must be rejected
-with an exception.
-"""
 
 import sys
 from pathlib import Path

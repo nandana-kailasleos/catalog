@@ -1,13 +1,4 @@
-"""
-tests/test_fov.py
 
-FOV Robustness Test
-
-Expected:
-filter_fov() should run without error across the sensor's supported
-FOV range, and a larger FOV should never return fewer catalog stars
-than a smaller FOV at the same boresight.
-"""
 
 import sys
 from pathlib import Path
@@ -22,10 +13,7 @@ from preprocessing.filter_catalog import filter_fov
 
 
 def test_fov_robustness():
-    """
-    Verify that increasing the FOV never decreases
-    the number of stars returned.
-    """
+    
 
     fovs = [2, 3, 5]
     counts = []

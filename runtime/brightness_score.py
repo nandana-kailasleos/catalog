@@ -1,12 +1,4 @@
-"""
-brightness_score.py
 
-Physics-based photometric matching.
-
-Uses relative brightness instead of rank ordering.
-
-Returns a score between 0 and 1.
-"""
 
 from pathlib import Path
 

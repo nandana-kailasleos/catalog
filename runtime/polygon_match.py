@@ -1,19 +1,3 @@
-# ============================================================
-# polygon_match.py
-#
-# Runtime Polygon Matcher
-#
-# Loads the polygon database and performs nearest-neighbor
-# searches using a KD-Tree.
-#
-# Pipeline
-#
-# Candidate Star IDs
-#        │
-# Polygon Verification
-#        │
-# Candidate Polygons
-# ============================================================
 
 from pathlib import Path
 
@@ -76,25 +60,7 @@ def _ensure_loaded():
 # ============================================================
 
 def find_matches(query_descriptor, top_k=10):
-    """
-    Find the closest polygon descriptors.
-
-    Parameters
-    ----------
-    query_descriptor : ndarray (6,)
-        Polygon descriptor.
-
-    top_k : int
-        Number of nearest neighbors.
-
-    Returns
-    -------
-    polygon_ids : ndarray
-        Candidate polygon star IDs.
-
-    distances : ndarray
-        Descriptor distances.
-    """
+    
 
     _ensure_loaded()
 

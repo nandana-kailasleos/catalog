@@ -1,13 +1,3 @@
-"""
-tests/test_less_than_four_stars.py
-
-Negative Test: Fewer Than Four Stars
-
-Expected:
-identify_stars() implements Pyramid + K-vector search, which
-requires at least 4 observed stars. A 3-star observation should
-be rejected.
-"""
 
 import sys
 from pathlib import Path
@@ -23,10 +13,7 @@ from runtime.identify import identify_stars
 
 
 def test_less_than_four_stars():
-    """
-    Verify that the pyramid identification pipeline
-    rejects observations containing fewer than four stars.
-    """
+    
 
     observed = np.array([
         [1.0, 0.0, 0.0],

@@ -1,21 +1,4 @@
-"""
-camera.py
 
-High-fidelity camera model for the Daylight Star Tracker simulator.
-
-Defines camera geometry, optics, detector characteristics and
-realistic sensor parameters.
-
-Pipeline
-
-Catalog Stars
-      │
-Projection
-      │
-Camera Model
-      │
-Pixel Coordinates
-"""
 
 import sys
 from dataclasses import dataclass
@@ -31,9 +14,7 @@ from config import FOCAL_LENGTH_PX
 
 @dataclass
 class Camera:
-    """
-    High-fidelity SWIR camera model.
-    """
+    
 
     # -----------------------------------------------------
     # Image Sensor

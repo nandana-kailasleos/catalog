@@ -1,20 +1,3 @@
-# ============================================================
-# build_kvector.py — Step 4
-#
-# Builds Mortari's K-vector index from the FOV star subset.
-#
-# Pipeline
-#
-# FOV Stars
-#     │
-# Pairwise Angles
-#     │
-# Sort Angles
-#     │
-# Mortari K-vector
-#     │
-# Runtime Search
-# ============================================================
 
 import sys
 from pathlib import Path

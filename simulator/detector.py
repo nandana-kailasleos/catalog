@@ -2,35 +2,7 @@ import numpy as np
 
 
 class SWIRDetector:
-    """
-    High-fidelity SWIR detector model.
-
-    Pipeline
-
-    Optical Photons
-            │
-    Quantum Efficiency
-            │
-    PRNU
-            │
-    Photon Shot Noise
-            │
-    Dark Current
-            │
-    Fixed Pattern Noise
-            │
-    Read Noise
-            │
-    Hot Pixels
-            │
-    Electronic Gain
-            │
-    Full Well Saturation
-            │
-    ADC Quantization
-            │
-    uint16 Detector Image
-    """
+    
 
     def __init__(
 

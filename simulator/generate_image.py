@@ -1,24 +1,3 @@
-"""
-generate_image.py
-
-High-Fidelity Daylight SWIR Image Generator
-
-Pipeline
-
-Catalog
-    ↓
-Projection
-    ↓
-Physical Optics
-    ↓
-Atmosphere
-    ↓
-Detector
-    ↓
-Normalization
-    ↓
-PNG + NPY
-"""
 
 from pathlib import Path
 

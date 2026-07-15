@@ -1,18 +1,4 @@
-"""
-star_quality.py
 
-Daylight SWIR Star Quality Filter
-
-Pipeline
-
-Centroids
-     │
-Quality Filter
-     │
-Good Stars
-     │
-Unit Vectors
-"""
 
 import sys
 from pathlib import Path
@@ -36,11 +22,7 @@ from config import (
 # --------------------------------------------------------
 
 def circularity(area, perimeter):
-    """
-    Circularity:
-        1.0 = perfect circle
-        <1 = elongated
-    """
+    
     if perimeter <= 0:
         return 0.0
 
@@ -107,13 +89,7 @@ def filter_stars(
     min_pixels=STAR_QUALITY_MIN_PIXELS,
     max_pixels=STAR_QUALITY_MAX_PIXELS,
 ):
-    """
-    Adaptive Star Quality Filter
-
-    Works for both:
-        • simulated .npy images
-        • real FITS images
-    """
+    
 
     if len(centroids) == 0:
         return centroids

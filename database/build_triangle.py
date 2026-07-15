@@ -1,27 +1,3 @@
-# ============================================================
-# build_triangle.py — Step 4a (Triangle)
-#
-# Builds the Triangle database from the FOV-restricted star subset
-# produced by preprocessing/filter_catalog.py.
-#
-# Inputs
-# ------
-# CACHE_FOV
-# CACHE_FOV_IDX
-#
-# Output
-# ------
-# TRIANGLE_DB_FILE
-#
-# Stored arrays
-# -------------
-# largest_edge
-# ratio1
-# ratio2
-# star1
-# star2
-# star3
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -40,7 +16,7 @@ from config import (
 
 
 def angle_between(v1, v2):
-    """Angular separation between two unit vectors (radians)."""
+
     dot = np.clip(np.dot(v1, v2), -1.0, 1.0)
     return np.arccos(dot)
 

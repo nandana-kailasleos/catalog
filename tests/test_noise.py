@@ -1,14 +1,4 @@
-"""
-tests/test_noise.py
 
-TEST CASE 3
-
-Noisy Observation
-
-Expected:
-Small Gaussian noise added to the observed unit vectors
-should not prevent successful identification.
-"""
 
 import sys
 from pathlib import Path
@@ -25,10 +15,7 @@ from runtime.identify import identify_stars
 
 
 def test_noisy_observation():
-    """
-    Verify that the identification algorithm remains
-    robust under small Gaussian noise.
-    """
+    
 
     print("=" * 60)
     print("TEST CASE 3")

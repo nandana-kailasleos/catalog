@@ -1,22 +1,3 @@
-"""
-star_detector.py
-
-Brightness-based Daylight Star Detection
-
-Pipeline
-
-Detector Image
-      │
-Median Background
-      │
-Threshold
-      │
-Connected Components
-      │
-Centroid
-      │
-Detected Stars
-"""
 
 import cv2
 import numpy as np

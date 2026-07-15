@@ -1,20 +1,3 @@
-"""
-brightness_filter.py
-
-Adaptive Brightness Filtering
-
-Pipeline
-
-Detected Stars
-        │
-Brightness Statistics
-        │
-Adaptive Threshold
-        │
-Brightness Ranking
-        │
-Filtered Stars
-"""
 
 import numpy as np
 
@@ -25,25 +8,7 @@ def brightness_filter(
     min_stars=8,
     max_stars=30,
 ):
-    """
-    Adaptive brightness filtering.
-
-    Parameters
-    ----------
-    centroids : structured ndarray
-
-    sigma_factor : float
-
-        Threshold = mean + sigma_factor*std
-
-    min_stars : int
-
-    max_stars : int
-
-    Returns
-    -------
-    Filtered centroids
-    """
+    
 
     if len(centroids) == 0:
         return centroids

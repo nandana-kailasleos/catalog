@@ -1,13 +1,4 @@
-"""
-tests/test_duplicate_stars.py
 
-Negative Test: Duplicate Observed Star
-
-Expected:
-If the same observed direction appears twice in the input, the
-identification pipeline should not produce a confident match built
-on a degenerate (zero-area) geometric figure.
-"""
 
 import sys
 from pathlib import Path

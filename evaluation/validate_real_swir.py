@@ -1,11 +1,3 @@
-"""
-validate_real_swir.py
-
-Validation of both
-
-1. Synthetic images
-2. Real SkyView FITS images
-"""
 
 import os
 import sys

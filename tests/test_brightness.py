@@ -1,14 +1,4 @@
-"""
-tests/test_brightness.py
 
-TEST CASE 5
-
-Brightness Verification
-
-Expected:
-Changing the observed brightness order (relative to catalog
-magnitude order) should lower the brightness consistency score.
-"""
 
 import sys
 from pathlib import Path

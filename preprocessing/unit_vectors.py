@@ -1,20 +1,3 @@
-# ============================================================
-# unit_vectors.py — Unit Vector Generation
-#
-# Second real-image stage of the pipeline:
-#   SWIR Image -> Centroid Extraction -> Unit Vector Generation -> ...
-#
-# Converts pixel centroids (from preprocessing/centroid.py) into
-# line-of-sight unit vectors in the camera frame, using a pinhole
-# projection model with boresight along +Z. These are the vectors
-# that feed Triangle Search / Pyramid Search / K-vector Search.
-#
-# NOTE: these vectors live in the CAMERA frame, not the inertial
-# (RA/Dec) frame the catalog vectors use. Matching algorithms only
-# compare angles *between* vectors (which are frame-independent), so
-# this is fine for identification. Converting to the inertial frame
-# only matters later, once QUEST needs an attitude quaternion.
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -35,23 +18,7 @@ from config import (
 def pixels_to_unit_vectors(centroids_x, centroids_y,
                             focal_length_px=None,
                             cx=None, cy=None):
-    """
-    Convert pixel centroids to unit line-of-sight vectors in the
-    camera frame (pinhole model, boresight along +Z).
-
-    Parameters
-    ----------
-    centroids_x, centroids_y : array-like, pixel coordinates
-        (x = column, y = row — matches preprocessing/centroid.py output)
-    focal_length_px : pinhole focal length in pixels
-        (defaults to config.FOCAL_LENGTH_PX, derived from the sensor's FOV_DEG)
-    cx, cy : principal point in pixels (defaults to image center)
-
-    Returns
-    -------
-    (n, 3) array of unit vectors [vx, vy, vz] in the camera frame.
-    Row i corresponds to (centroids_x[i], centroids_y[i]).
-    """
+    
     focal_length_px = FOCAL_LENGTH_PX if focal_length_px is None else focal_length_px
     cx = PRINCIPAL_POINT_X if cx is None else cx
     cy = PRINCIPAL_POINT_Y if cy is None else cy
@@ -72,15 +39,12 @@ def pixels_to_unit_vectors(centroids_x, centroids_y,
 
 
 def unit_vectors_from_centroids(centroids, **kwargs):
-    """
-    Convenience wrapper: takes the structured array returned by
-    preprocessing/centroid.extract_centroids() directly.
-    """
+    
     return pixels_to_unit_vectors(centroids["x"], centroids["y"], **kwargs)
 
 
 def angular_separation(v1, v2):
-    """Angular separation between two unit vectors, in radians."""
+   
     dot = np.clip(np.dot(v1, v2), -1.0, 1.0)
     return np.arccos(dot)
 

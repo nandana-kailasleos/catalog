@@ -1,16 +1,3 @@
-"""
-confidence.py
-
-Final confidence estimation.
-
-Pipeline
-
-Weighted Voting
-        │
-RANSAC Verification
-        │
-Confidence Score
-"""
 
 import numpy as np
 

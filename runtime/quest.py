@@ -1,21 +1,4 @@
-"""
-quest.py
 
-Attitude estimation from matched stars.
-
-Inputs
-------
-Observed unit vectors
-Catalog unit vectors
-
-Outputs
--------
-Rotation Matrix
-Quaternion
-Roll
-Pitch
-Yaw
-"""
 
 from pathlib import Path
 

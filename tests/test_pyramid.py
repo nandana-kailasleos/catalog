@@ -1,12 +1,4 @@
-"""
-tests/test_pyramid.py
 
-TEST CASE 2
-
-Verify that a 4-star observation uses the
-Pyramid + K-vector identification branch and
-recovers the correct catalog IDs.
-"""
 
 import sys
 from pathlib import Path

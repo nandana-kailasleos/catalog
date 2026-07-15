@@ -1,38 +1,11 @@
-"""
-brightness_extractor.py
 
-Extract brightness information from detected stars.
-
-For every detected star compute
-
-- Centroid
-- Peak Brightness
-- Integrated Brightness
-- Area
-
-These values are later used for
-brightness-based star identification.
-"""
 
 import numpy as np
 from scipy import ndimage
 
 
 def extract_star_features(image, threshold=500):
-    """
-    Extract brightness properties of every detected star.
-
-    Parameters
-    ----------
-    image : ndarray
-        Detector image (uint16)
-
-    threshold : int
-
-    Returns
-    -------
-    list
-    """
+    
 
     binary = image > threshold
 

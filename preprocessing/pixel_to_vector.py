@@ -1,22 +1,3 @@
-"""
-pixel_to_vector.py
-
-Convert detected star centroids into camera unit vectors.
-
-Pipeline
-
-Centroids (pixels)
-        │
-Principal Point Correction
-        │
-Normalized Camera Coordinates
-        │
-Perspective Projection
-        │
-Unit Vector
-        │
-observed_vectors.npy
-"""
 
 from pathlib import Path
 

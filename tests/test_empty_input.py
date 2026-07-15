@@ -1,13 +1,3 @@
-"""
-tests/test_empty_input.py
-
-Negative Test: Empty Observation
-
-Expected:
-identify_stars() must reject an empty observation with a clear
-exception rather than crashing unpredictably or silently returning
-a bogus result.
-"""
 
 import sys
 from pathlib import Path

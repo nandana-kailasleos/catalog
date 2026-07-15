@@ -1,13 +1,3 @@
-"""
-tests/test_wrong_candidate.py
-
-TEST CASE 4
-Wrong Candidate Rejection
-
-Expected:
-Polygon Verification or RANSAC should reject an intentionally
-incorrect catalog mapping (one star ID swapped for a wrong one).
-"""
 
 import sys
 from pathlib import Path

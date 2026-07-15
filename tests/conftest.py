@@ -1,10 +1,4 @@
-"""
-conftest.py
 
-Ensures the project root is on sys.path so `import runtime.x`,
-`import preprocessing.x`, etc. resolve correctly no matter where
-pytest (or another test runner) is invoked from.
-"""
 
 import sys
 from pathlib import Path

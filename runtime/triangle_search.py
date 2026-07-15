@@ -1,14 +1,4 @@
-# ============================================================
-# triangle_search.py — Runtime Triangle Search
-#
-# Searches the Triangle database for catalog star triples whose
-# (largest_edge, ratio1, ratio2) descriptor matches an observed
-# triangle.
-#
-# Built to match the style of runtime/pyramid_search.py.
-# ============================================================
 
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -80,24 +70,7 @@ def search_triangle(edge,
                     r2,
                     edge_tol=0.003,
                     ratio_tol=0.02):
-    """
-    Search the triangle database.
-
-    Parameters
-    ----------
-    edge : float
-        Largest edge (radians)
-
-    r1 : float
-        second_largest / largest
-
-    r2 : float
-        smallest / largest
-
-    Returns
-    -------
-    List of catalog star triples
-    """
+    
 
     _ensure_loaded()
 

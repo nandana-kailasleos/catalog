@@ -1,14 +1,3 @@
-# ============================================================
-# kvector_search.py — Step 5 (runtime)
-# Searches the K-vector for catalog star pairs that match
-# an observed inter-star angle within a tolerance.
-#
-# Files are loaded ONCE at module level — fast for Pyramid
-# which calls search_angle() many times per attitude solve.
-#
-# Returns (idx_i, idx_j, name_i, name_j, angle_deg) per match.
-# Pyramid uses idx_i and idx_j to fetch unit vectors.
-# ============================================================
 
 import os
 import numpy as np
@@ -16,11 +5,7 @@ from config import KVECTOR_FILE, INDEX_FILE, K_ARRAY_FILE, M_FILE, Q_FILE
 
 
 def _load_kvector():
-    """
-    Load K-vector files from disk.
-    Called once at module import if files exist,
-    or manually after build_kvector.py is run.
-    """
+    
     missing = [f for f in [KVECTOR_FILE, INDEX_FILE, K_ARRAY_FILE, M_FILE, Q_FILE]
                if not os.path.exists(f)]
     if missing:
@@ -56,21 +41,7 @@ def _ensure_loaded():
 
 
 def search_angle(angle_deg, tolerance_deg=0.1):
-    """
-    Search for catalog star pairs matching an observed angle.
-
-    Parameters
-    ----------
-    angle_deg     : float — observed angle between two stars (degrees)
-    tolerance_deg : float — search tolerance in degrees (default 0.1)
-
-    Returns
-    -------
-    List of tuples: (idx_i, idx_j, name_i, name_j, angle_deg)
-        idx_i, idx_j  — row indices into stars_vectors.npy  (Pyramid uses these)
-        name_i, name_j — star designation strings
-        angle_deg      — matched angle in degrees
-    """
+    
     _ensure_loaded()
 
     angle     = np.radians(angle_deg)
@@ -103,11 +74,7 @@ def search_angle(angle_deg, tolerance_deg=0.1):
 
 
 def reload():
-    """
-    Force reload K-vector files from disk.
-    Call this in main.py after build_kvector.py runs,
-    so the new K-vector is used for searching.
-    """
+    
     global _pairs, _angles, _k, _m, _q
     _pairs = _angles = _k = _m = _q = None
     _ensure_loaded()

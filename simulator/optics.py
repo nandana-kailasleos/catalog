@@ -1,26 +1,3 @@
-"""
-optics.py
-
-Physical SWIR Optical Model
-
-Pipeline
-
-Projected Stars
-      │
-2MASS K Magnitude
-      │
-Photon Flux
-      │
-Lens Aperture
-      │
-Optical Transmission
-      │
-Exposure Time
-      │
-Gaussian PSF
-      │
-Optical Image
-"""
 
 import numpy as np
 
@@ -49,20 +26,7 @@ def magnitude_to_photons(
     exposure_time,
     transmission,
 ):
-    """
-    Convert K magnitude to photons collected.
-
-    Parameters
-    ----------
-    magnitude : float
-    aperture_area : m²
-    exposure_time : sec
-    transmission : optical efficiency
-
-    Returns
-    -------
-    photons : float
-    """
+    
 
     photon_rate = (
         ZERO_PHOTON_RATE *

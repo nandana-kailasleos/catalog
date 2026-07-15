@@ -1,21 +1,3 @@
-# ============================================================
-# identify.py — Candidate Star IDs
-#
-# Combines Pyramid Search and K-vector Search into the pipeline's
-# "Candidate Star IDs" stage:
-#
-#   Pyramid Search -> K-vector Search -> Candidate Star IDs
-#
-# Pyramid Search gives a coarse, UNORDERED set of 4 catalog stars
-# that match an observed quadruple's shape descriptor. On its own it
-# can be ambiguous (multiple catalog quadruples pass the descriptor
-# tolerance). This module resolves WHICH observed star maps to WHICH
-# catalog star, by checking every one of the 6 pairwise angles in the
-# quadruple against the K-vector index individually — a much tighter
-# per-edge tolerance than the pyramid descriptor uses. Only a
-# permutation where all 6 edges are independently confirmed by
-# K-vector Search is accepted.
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -32,18 +14,13 @@ from runtime.kvector_search import search_angle
 
 
 def angle_between(v1, v2):
-    """Angular separation between two unit vectors, in radians."""
+    
     dot = np.clip(np.dot(v1, v2), -1.0, 1.0)
     return np.arccos(dot)
 
 
 def pyramid_descriptor(vectors, quad):
-    """
-    Compute the (largest_edge, ratio1, ratio2) descriptor for a
-    quadruple, exactly as database/build_pyramid.py does.
-
-    quad : tuple of 4 local indices into `vectors`
-    """
+    
     i, j, k, l = quad
     edges = np.array([
         angle_between(vectors[i], vectors[j]),
@@ -59,17 +36,7 @@ def pyramid_descriptor(vectors, quad):
 
 
 def verify_quadruple(observed_vectors, quad, catalog_ids, kvector_tol_deg=0.05):
-    """
-    Given 4 observed stars (quad = local indices into observed_vectors)
-    and one candidate set of 4 catalog star indices from Pyramid Search,
-    find the permutation mapping observed -> catalog stars such that
-    ALL 6 pairwise angles are independently confirmed by K-vector Search.
-
-    Returns
-    -------
-    dict {local_observed_index: catalog_star_id} if a fully-confirmed
-    permutation exists, else None.
-    """
+    
     obs_idx = list(quad)
     obs_pairs = list(combinations(range(4), 2))  # index positions within obs_idx
 
@@ -100,31 +67,7 @@ def verify_quadruple(observed_vectors, quad, catalog_ids, kvector_tol_deg=0.05):
 
 def identify_stars(observed_vectors, edge_tol=0.003, ratio_tol=0.02,
                     kvector_tol_deg=0.05):
-    """
-    Full Pyramid Search -> K-vector Search -> Candidate Star IDs stage.
-
-    Parameters
-    ----------
-    observed_vectors : (n, 3) array of observed unit vectors (camera
-        frame), n >= 4 — output of preprocessing.unit_vectors
-    edge_tol, ratio_tol : Pyramid Search tolerances (see runtime.pyramid_search)
-    kvector_tol_deg : per-edge angle tolerance for K-vector confirmation.
-        Tighter than the pyramid tolerance on purpose — this is the
-        disambiguation step.
-
-    Returns
-    -------
-    List of dicts, one per observed 4-star subset that resolved to
-    EXACTLY ONE fully K-vector-confirmed catalog quadruple:
-        {
-          "observed_indices": (i, j, k, l),
-          "catalog_ids": (c_i, c_j, c_k, c_l),   # aligned to observed_indices
-          "mapping": {i: c_i, j: c_j, k: c_k, l: c_l},
-        }
-    Subsets with zero or multiple confirmed candidates are left out —
-    that ambiguity is exactly what Polygon Verification / Residual
-    Verification (next pipeline stages) exist to resolve.
-    """
+   
     n = len(observed_vectors)
     if n < 4:
         raise ValueError(

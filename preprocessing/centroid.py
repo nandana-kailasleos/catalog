@@ -1,14 +1,3 @@
-# ============================================================
-# centroid.py — Centroid Extraction
-#
-# First real-image stage of the pipeline:
-#   SWIR Image -> Centroid Extraction -> Unit Vector Generation -> ...
-#
-# Detects star blobs in a raw SWIR frame and computes sub-pixel,
-# intensity-weighted centroids. Built for DAYLIGHT operation: the
-# background is bright and can vary spatially (sky glow, vignetting),
-# so background is estimated locally rather than as one global level.
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -29,20 +18,7 @@ from config import (
 
 
 def estimate_background(image, box_size=51, downsample=4):
-    """
-    Robust background estimate for a daylight SWIR frame.
-
-    A large median filter tracks slow spatial variation (sky glow,
-    vignetting) without being dragged around by individual bright
-    star pixels the way a mean filter would be.
-
-    Background varies slowly and smoothly across the frame, so the
-    expensive median filter is applied to a downsampled version of
-    the image (much cheaper — scipy's generic rank filter cost grows
-    with both image size and box area) and then upsampled back to
-    full resolution. This gives an equivalent result at a fraction
-    of the compute cost.
-    """
+   
     if downsample <= 1:
         return ndimage.median_filter(image, size=box_size)
 
@@ -71,11 +47,7 @@ def estimate_background(image, box_size=51, downsample=4):
 
 
 def robust_sigma(residual):
-    """
-    Robust noise estimate via Median Absolute Deviation. Insensitive
-    to the handful of bright star pixels sitting in the residual
-    image, unlike a plain standard deviation.
-    """
+    
     med = np.median(residual)
     mad = np.median(np.abs(residual - med))
     return 1.4826 * mad  # scales MAD to match std for Gaussian noise
@@ -87,29 +59,7 @@ def extract_centroids(image,
                        max_pixels=None,
                        window_pad=None,
                        background_box=51):
-    """
-    Detect star blobs in a SWIR frame and compute sub-pixel,
-    intensity-weighted centroids.
-
-    Parameters
-    ----------
-    image          : 2D array, raw SWIR frame, shape (rows, cols)
-    sigma_thresh   : detection threshold, in robust-sigma units above background
-    min_pixels     : reject blobs smaller than this (noise specks)
-    max_pixels     : reject blobs larger than this (saturated pixels / cosmic rays)
-    window_pad     : pixels to pad around each blob's bounding box before
-                     computing the weighted centroid — keeps PSF wings that
-                     fall below the detection threshold from biasing the result
-    background_box : size (px) of the median filter box for background estimation
-
-    Returns
-    -------
-    Structured array with fields (x, y, flux, npix), sorted brightest-first:
-        x, y  — sub-pixel centroid, pixel coordinates
-                (x = column, y = row; matches image[y, x] indexing)
-        flux  — background-subtracted summed intensity (brightness proxy)
-        npix  — number of pixels in the detected blob
-    """
+    
     sigma_thresh = CENTROID_SIGMA_THRESH if sigma_thresh is None else sigma_thresh
     min_pixels   = CENTROID_MIN_PIXELS if min_pixels is None else min_pixels
     max_pixels   = CENTROID_MAX_PIXELS if max_pixels is None else max_pixels
@@ -131,11 +81,7 @@ def extract_centroids(image,
     mask = residual > threshold
     labeled, num_blobs = ndimage.label(mask)
 
-    # find_objects gives each blob's bounding-box slice in a single
-    # O(image_size) pass, instead of rescanning the full labeled
-    # image with np.where() once per blob (which was O(num_blobs *
-    # image_size) — the dominant cost for frames with thousands of
-    # noise-speck blobs).
+    
     slices = ndimage.find_objects(labeled)
 
     results = []

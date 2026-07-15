@@ -6,19 +6,7 @@ from astropy.io import fits
 
 
 def prepare_image(image_path):
-    """
-    Prepare either
-
-        • PNG/JPG synthetic image
-
-    or
-
-        • SkyView FITS image
-
-    Returns
-    -------
-    uint8 grayscale image
-    """
+    
 
     image_path = Path(image_path)
 

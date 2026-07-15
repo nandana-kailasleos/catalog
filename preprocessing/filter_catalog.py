@@ -1,22 +1,3 @@
-# ============================================================
-# filter_catalog.py — FOV filter
-#
-# Selects the subset of catalog stars that fall inside the
-# sensor's instantaneous field of view for a given boresight
-# direction. This is the missing step that build_kvector.py and
-# build_pyramid.py both expect ("cache_fov" / "cache_fov_idx") —
-# run this BEFORE either of those.
-#
-# The sensor's FOV operates in the 2-5 deg range (config.FOV_MIN_DEG /
-# FOV_MAX_DEG). FOV is treated as a full angle; stars are kept if
-# their angular separation from the boresight is <= FOV/2 (a cone,
-# not the true square/rectangular footprint of a real sensor, but a
-# safe conservative superset of it).
-#
-# Run (from project root):
-#   python -m preprocessing.filter_catalog
-#   python -m preprocessing.filter_catalog --ra 290 --dec -45 --fov 5
-# ============================================================
 
 import argparse
 import sys
@@ -38,7 +19,7 @@ from config import (
 
 
 def radec_to_unit_vector(ra_deg, dec_deg):
-    """Convert RA/Dec (degrees) to a unit vector [x, y, z]."""
+    
     ra = np.radians(ra_deg)
     dec = np.radians(dec_deg)
     return np.array([
@@ -49,15 +30,7 @@ def radec_to_unit_vector(ra_deg, dec_deg):
 
 
 def filter_fov(boresight_ra_deg, boresight_dec_deg, fov_deg):
-    """
-    Return (vectors, indices) for every catalog star whose angular
-    separation from the boresight direction is within fov_deg / 2
-    (i.e. inside the cone defined by the sensor's full FOV angle).
-
-    indices are row positions into THIN_FILE (and therefore also
-    into stars_vectors.npy, since preprocess_catalog.py builds both
-    from the same row order).
-    """
+   
     if not (FOV_MIN_DEG <= fov_deg <= FOV_MAX_DEG):
         print(f"WARNING: fov_deg={fov_deg} is outside the sensor's "
               f"operating range [{FOV_MIN_DEG}, {FOV_MAX_DEG}] deg.")

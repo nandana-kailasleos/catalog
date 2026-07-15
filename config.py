@@ -1,10 +1,3 @@
-# ============================================================
-# config.py
-# Central configuration for the SWIR daylight star identification
-# pipeline. Every other script should import paths/parameters
-# from here instead of hardcoding them, so there's one source
-# of truth for the whole project.
-# ============================================================
 
 from pathlib import Path
 import numpy as np

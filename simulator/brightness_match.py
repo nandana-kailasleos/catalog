@@ -1,23 +1,3 @@
-"""
-brightness_match.py
-
-Brightness verification module for the Daylight SWIR Star Tracker.
-
-This module compares the observed brightness ordering with the
-expected catalog magnitude ordering.
-
-Pipeline
-
-Detected Stars
-      │
-Integrated Brightness
-      │
-Catalog Magnitude
-      │
-Brightness Consistency
-      │
-Brightness Score
-"""
 
 import numpy as np
 
@@ -27,11 +7,7 @@ import numpy as np
 # ------------------------------------------------------------
 
 def magnitude_to_relative_brightness(magnitude):
-    """
-    Convert catalog magnitude into relative brightness.
-
-    Smaller magnitude = brighter star.
-    """
+    
 
     return 10.0 ** (-0.4 * magnitude)
 
@@ -61,23 +37,7 @@ def normalize(values):
 # ------------------------------------------------------------
 
 def brightness_score(observed, catalog_mag):
-    """
-    Compare measured brightness with catalog brightness.
-
-    Parameters
-    ----------
-    observed : array
-        Integrated detector brightness.
-
-    catalog_mag : array
-        Catalog magnitudes.
-
-    Returns
-    -------
-    score : float
-        Between 0 and 1.
-    """
-
+    
     observed = np.asarray(observed, dtype=np.float64)
 
     catalog = magnitude_to_relative_brightness(catalog_mag)
@@ -100,13 +60,7 @@ def brightness_score(observed, catalog_mag):
 # ------------------------------------------------------------
 
 def rank_consistency(observed, catalog_mag):
-    """
-    Compare ordering only.
-
-    Returns
-    -------
-    float
-    """
+    
 
     observed_order = np.argsort(-np.asarray(observed))
 

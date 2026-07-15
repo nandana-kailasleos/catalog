@@ -1,20 +1,3 @@
-# ============================================================
-# triangle_match.py
-#
-# Triangle-Based Star Identification
-#
-# Pipeline
-#
-# Triangle Search
-#        │
-# K-vector Verification
-#        │
-# Brightness Verification
-#        │
-# Candidate Ranking
-#        │
-# Final Star IDs
-# ============================================================
 
 import sys
 from pathlib import Path
@@ -50,15 +33,7 @@ def angle_between(v1, v2):
 # ============================================================
 
 def triangle_descriptor(vectors):
-    """
-    Compute the triangle descriptor used by the triangle database.
-
-    Returns
-    -------
-    largest_edge
-    ratio1 = second_largest / largest
-    ratio2 = smallest / largest
-    """
+   
 
     edges = np.array([
 
@@ -94,9 +69,7 @@ def verify_triangle(
         catalog_ids,
         kvector_tol_deg=0.05,
 ):
-    """
-    Verify one candidate triangle using K-vector search.
-    """
+    
 
     obs_pairs = list(combinations(range(3), 2))
 
@@ -164,28 +137,7 @@ def triangle_match(
         ratio_tol=0.02,
         kvector_tol_deg=0.05,
 ):
-    """
-    Triangle-based star identification.
-
-    Pipeline
-    --------
-
-    Observed Triangle
-            │
-    Triangle Search
-            │
-    K-vector Verification
-            │
-    Brightness Verification
-            │
-    Candidate Ranking
-            │
-    Final Star IDs
-
-    Returns
-    -------
-    Ranked list of verified candidates.
-    """
+   
 
     if observed_vectors is None:
         return []

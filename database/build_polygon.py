@@ -1,8 +1,3 @@
-# ============================================================
-# build_polygon.py
-#
-# Polygon Database Builder
-# ============================================================
 
 from pathlib import Path
 from itertools import combinations

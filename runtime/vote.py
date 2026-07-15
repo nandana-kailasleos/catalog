@@ -1,22 +1,3 @@
-"""
-vote.py
-
-Weighted Voting
-
-Pipeline
-
-Verified Candidates
-        │
-Geometry Score
-        │
-Brightness Similarity
-        │
-Combined Score
-        │
-Weighted Voting
-        │
-Best Candidate
-"""
 
 import numpy as np
 
@@ -30,22 +11,7 @@ def weighted_vote(
     geometry_weight=0.70,
     brightness_weight=0.30,
 ):
-    """
-    Perform weighted voting among verified candidates.
-
-    Parameters
-    ----------
-    verified_candidates : list
-
-    geometry_weight : float
-
-    brightness_weight : float
-
-    Returns
-    -------
-    best_candidate
-    """
-
+    
     if verified_candidates is None:
         return None
 

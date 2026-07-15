@@ -1,8 +1,3 @@
-"""
-runtime/final_identification.py
-
-Final 2MASS Star Identification
-"""
 
 import cv2
 import numpy as np

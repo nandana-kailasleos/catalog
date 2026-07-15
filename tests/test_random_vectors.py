@@ -1,12 +1,3 @@
-"""
-tests/test_random_vectors.py
-
-Negative Test: Random (Non-Star) Vectors
-
-Expected:
-Four random unit vectors should not coincidentally match
-a real catalog pyramid/k-vector geometry.
-"""
 
 import sys
 from pathlib import Path

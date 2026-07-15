@@ -1,14 +1,3 @@
-"""
-tests/test_triangle.py
-
-TEST CASE 1
-
-Verify that the Triangle Match branch returns candidates
-when exactly three stars are available.
-
-Expected:
-Triangle matcher should return one or more candidates.
-"""
 
 import sys
 from pathlib import Path

@@ -1,8 +1,3 @@
-"""
-accuracy.py
-
-Identification Accuracy Evaluation
-"""
 
 def identification_accuracy(
     detected,
@@ -10,13 +5,7 @@ def identification_accuracy(
     matched,
     correct,
 ):
-    """
-    Compute identification statistics.
-
-    Returns
-    -------
-    dict
-    """
+    
 
     if detected == 0:
         detection_rate = 0.0
