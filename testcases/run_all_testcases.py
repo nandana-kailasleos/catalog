@@ -1,50 +1,160 @@
-import os
-import pandas as pd
-from runtime.run_pipeline import run_pipeline  # your existing pipeline entry point
+"""
+run_all_testcases.py
 
-EXCEL_FILE = 'testcases/FullSky_2degSep_TestCases.xlsx'
-IMAGE_DIR = 'testcases/generated_images'
+Run every scene in FullSky_2degSep_TestCases.xlsx
 
-df = pd.read_excel(EXCEL_FILE)
+Input
+-----
+Pixel
+Line
+Magnitude
 
-total_correct = 0
-total_stars = 0
-passed = 0
-failed = 0
+Output
+------
+Detected Star IDs
+PASS / FAIL Report
+"""
 
-for scene_id, group in df.groupby('SceneNo'):
-    image_path = os.path.join(IMAGE_DIR, f'scene_{int(scene_id):04d}.png')
+from pathlib import Path
+import numpy as np
 
-    expected_ids = set(group['Star ID'].astype(int).tolist())
+from testcases.scene_loader import load_scenes
+from preprocessing.pixel_to_vector import pixel_to_vector
+from runtime.identify import identify_stars
 
-    result = run_pipeline(image_path)  # Should return a list of dicts
-    detected_ids = set(int(r['star_id']) for r in result)
 
-    correct = len(expected_ids & detected_ids)
-    accuracy = 100.0 * correct / len(expected_ids)
+# -------------------------------------------------------
+# Convert Scene to Unit Vectors
+# -------------------------------------------------------
 
-    total_correct += correct
-    total_stars += len(expected_ids)
+def scene_to_vectors(scene):
 
-    if correct == len(expected_ids):
-        passed += 1
-        status = 'PASS'
+    vectors = []
+
+    for star in scene:
+
+        x = star["pixel"]
+        y = star["line"]
+
+        vectors.append(
+            pixel_to_vector(x, y)
+        )
+
+    return np.array(vectors)
+
+
+# -------------------------------------------------------
+# Run One Scene
+# -------------------------------------------------------
+
+def run_scene(scene_id, scene):
+
+    print("\n" + "=" * 70)
+    print(f"SCENE {scene_id}")
+    print("=" * 70)
+
+    observed_vectors = scene_to_vectors(scene)
+
+    if len(observed_vectors) < 4:
+
+        print("Less than four stars.")
+        print("Triangle mode not implemented.")
+        return False
+
+    candidates = identify_stars(observed_vectors)
+
+    if len(candidates) == 0:
+
+        print("No match found.")
+        return False
+
+    detected_ids = list(candidates[0]["catalog_ids"])
+
+    expected_ids = [
+        s["star_id"]
+        for s in scene[:4]
+    ]
+
+    print()
+
+    print("Expected IDs")
+
+    print(expected_ids)
+
+    print()
+
+    print("Detected IDs")
+
+    print(detected_ids)
+
+    passed = (
+        set(expected_ids)
+        ==
+        set(detected_ids)
+    )
+
+    if passed:
+
+        print("\nPASS")
+
     else:
-        failed += 1
-        status = 'FAIL'
 
-    print('=' * 60)
-    print(f'Scene {scene_id}  [{status}]')
-    print(f'Expected IDs : {sorted(expected_ids)}')
-    print(f'Detected IDs : {sorted(detected_ids)}')
-    print(f'Correct      : {correct}/{len(expected_ids)}')
-    print(f'Accuracy     : {accuracy:.2f}%')
+        print("\nFAIL")
 
-print('\n' + '=' * 60)
-print('OVERALL SUMMARY')
-print('=' * 60)
-print(f'Passed scenes : {passed}')
-print(f'Failed scenes : {failed}')
-print(f'Total stars   : {total_stars}')
-print(f'Correct IDs   : {total_correct}')
-print(f'Overall Acc   : {100.0 * total_correct / total_stars:.2f}%')
+    return passed
+
+
+# -------------------------------------------------------
+# Main
+# -------------------------------------------------------
+
+def main():
+
+    scenes = load_scenes()
+
+    total = 0
+    passed = 0
+
+    print("=" * 70)
+    print("FULL SKY TEST CASE VALIDATION")
+    print("=" * 70)
+
+    for scene_id in sorted(scenes.keys()):
+
+        ok = run_scene(
+            scene_id,
+            scenes[scene_id]
+        )
+
+        total += 1
+
+        if ok:
+
+            passed += 1
+
+    print("\n" + "=" * 70)
+    print("FINAL REPORT")
+    print("=" * 70)
+
+    print(f"Total Scenes : {total}")
+    print(f"Passed       : {passed}")
+    print(f"Failed       : {total-passed}")
+
+    if total > 0:
+
+        accuracy = 100.0 * passed / total
+
+    else:
+
+        accuracy = 0.0
+
+    print(f"Accuracy     : {accuracy:.2f}%")
+
+    print("=" * 70)
+
+
+# -------------------------------------------------------
+
+if __name__ == "__main__":
+
+    main()

@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 from itertools import combinations, permutations
@@ -15,16 +14,11 @@ from simulator.brightness_match import brightness_score
 
 
 # ============================================================
-# Angle Between Unit Vectors
+# Angle Between Two Unit Vectors
 # ============================================================
 
 def angle_between(v1, v2):
-    """
-    Compute angular separation between two unit vectors.
-    """
-
     dot = np.clip(np.dot(v1, v2), -1.0, 1.0)
-
     return np.arccos(dot)
 
 
@@ -33,55 +27,45 @@ def angle_between(v1, v2):
 # ============================================================
 
 def triangle_descriptor(vectors):
-   
 
     edges = np.array([
-
         angle_between(vectors[0], vectors[1]),
-
         angle_between(vectors[0], vectors[2]),
-
-        angle_between(vectors[1], vectors[2])
-
-    ], dtype=np.float64)
+        angle_between(vectors[1], vectors[2]),
+    ])
 
     edges.sort()
 
-    largest = max(edges[2], 1e-12)
+    longest = max(edges[-1], 1e-12)
 
     return (
-
-        float(largest),
-
-        float(edges[1] / largest),
-
-        float(edges[0] / largest)
-
+        float(longest),
+        float(edges[-2] / longest),
+        float(edges[-3] / longest),
     )
 
 
 # ============================================================
-# Triangle Verification
+# Verify Triangle
 # ============================================================
 
 def verify_triangle(
-        observed_vectors,
-        catalog_ids,
-        kvector_tol_deg=0.05,
+    observed_vectors,
+    catalog_ids,
+    kvector_tol_deg=0.05,
 ):
-    
 
     obs_pairs = list(combinations(range(3), 2))
 
     obs_angles = [
 
-        np.degrees(
-
-            angle_between(
-                observed_vectors[a],
-                observed_vectors[b]
+        float(
+            np.degrees(
+                angle_between(
+                    observed_vectors[a],
+                    observed_vectors[b],
+                )
             )
-
         )
 
         for a, b in obs_pairs
@@ -100,15 +84,11 @@ def verify_triangle(
             )
 
             found = any(
-
                 {m[0], m[1]} == {perm[a], perm[b]}
-
                 for m in matches
-
             )
 
             if not found:
-
                 valid = False
                 break
 
@@ -126,62 +106,43 @@ def verify_triangle(
 
 
 # ============================================================
-# Triangle Match
+# Triangle Matching
 # ============================================================
 
 def triangle_match(
-        observed_vectors,
-        observed_brightness=None,
-        catalog_magnitudes=None,
-        edge_tol=0.003,
-        ratio_tol=0.02,
-        kvector_tol_deg=0.05,
+    observed_vectors,
+    observed_brightness=None,
+    catalog_magnitudes=None,
+    edge_tol=0.003,
+    ratio_tol=0.02,
+    kvector_tol_deg=0.05,
 ):
-   
 
-    if observed_vectors is None:
-        return []
+    observed_vectors = np.asarray(observed_vectors)
 
     if len(observed_vectors) != 3:
-
         raise ValueError(
             "triangle_match() requires exactly three observed stars."
         )
 
-    print("=" * 60)
-    print("TRIANGLE IDENTIFICATION")
-    print("=" * 60)
-
     edge, r1, r2 = triangle_descriptor(observed_vectors)
 
     candidates = search_triangle(
-
         edge,
-
         r1,
-
         r2,
-
         edge_tol=edge_tol,
-
         ratio_tol=ratio_tol,
-
     )
 
-    print(f"Triangle Search Candidates : {len(candidates)}")
-
-    confirmed = []
+    results = []
 
     for candidate in candidates:
 
         mapping = verify_triangle(
-
             observed_vectors,
-
             candidate,
-
             kvector_tol_deg,
-
         )
 
         if mapping is None:
@@ -189,69 +150,75 @@ def triangle_match(
 
         brightness = 1.0
 
-        # ----------------------------------------------------
-        # Brightness Verification
-        # ----------------------------------------------------
-
         if (
-
             observed_brightness is not None
-
-            and
-
-            catalog_magnitudes is not None
-
+            and catalog_magnitudes is not None
         ):
 
             mags = np.array([
-
                 catalog_magnitudes[mapping[0]],
-
                 catalog_magnitudes[mapping[1]],
-
                 catalog_magnitudes[mapping[2]],
-
             ])
 
             brightness = brightness_score(
-
                 observed_brightness,
-
                 mags,
-
             )
 
-        confirmed.append({
+        results.append({
 
             "observed_indices": (0, 1, 2),
 
             "catalog_ids": (
-
                 mapping[0],
-
                 mapping[1],
-
                 mapping[2],
-
             ),
 
             "mapping": mapping,
 
             "brightness_score": float(brightness),
 
+            "geometry_score": 1.0,
+
         })
 
-    confirmed.sort(
-
+    results.sort(
         key=lambda x: x["brightness_score"],
-
         reverse=True,
-
     )
 
-    print(f"Verified Triangle Matches : {len(confirmed)}")
+    return results
 
-    return confirmed
+
+# ============================================================
+# Print Results
+# ============================================================
+
+def print_triangle_results(results):
+
+    print("\n" + "=" * 70)
+    print("TRIANGLE MATCH RESULTS")
+    print("=" * 70)
+
+    if len(results) == 0:
+
+        print("No valid triangle matches found.")
+        return
+
+    for i, result in enumerate(results, 1):
+
+        print(f"\nCandidate {i}")
+
+        print("Observed :", result["observed_indices"])
+
+        print("Catalog  :", result["catalog_ids"])
+
+        print(
+            f"Brightness Score : "
+            f"{result['brightness_score']:.3f}"
+        )
 
 
 # ============================================================
@@ -264,15 +231,4 @@ if __name__ == "__main__":
     print("TRIANGLE MATCH MODULE")
     print("=" * 60)
 
-    print("Pipeline")
-    print()
-
-    print("Triangle Search")
-    print("      │")
-    print("K-vector Verification")
-    print("      │")
-    print("Brightness Verification")
-    print("      │")
-    print("Candidate Ranking")
-    print("      │")
-    print("Final Star IDs")
+    print("\nModule loaded successfully.")
