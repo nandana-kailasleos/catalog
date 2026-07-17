@@ -3,7 +3,7 @@ import cv2
 from pathlib import Path
 import argparse
 import time
-
+import pandas as pd
 import numpy as np
 import imageio.v2 as imageio
 
@@ -11,15 +11,23 @@ from preprocessing.centroid import extract_centroids
 from preprocessing.star_quality import filter_stars
 from preprocessing.brightness_filter import brightness_filter
 from preprocessing.unit_vectors import unit_vectors_from_centroids
+
 from evaluation.accuracy import identification_accuracy
+
 from runtime.triangle_match import triangle_match
 from runtime.identify import identify_stars
-
 from runtime.polygon_verify import verify_candidates
 from runtime.vote import weighted_vote
 from runtime.ransac_verify import ransac_verify
 from runtime.confidence import confidence_score
 from runtime.quest import estimate_attitude
+
+# --------------------------------------------------------
+# Load filtered catalog (used for printing star information)
+# --------------------------------------------------------
+
+catalog = pd.read_csv("catalog/filtered_catalog.csv")
+
 
 # --------------------------------------------------------
 # Image Loader
@@ -46,7 +54,7 @@ def load_image(filename):
             neginf=0.0
         )
 
-        # Robust contrast stretch
+        # Contrast stretch
         low = np.percentile(image, 1)
         high = np.percentile(image, 99)
 
@@ -58,7 +66,7 @@ def load_image(filename):
 
         image = image.astype(np.float32)
 
-        # Remove smooth sky background
+        # Remove smooth daylight background
         background = cv2.medianBlur(
             image.astype(np.uint8),
             51
@@ -73,7 +81,7 @@ def load_image(filename):
         return image
 
     # ======================================================
-    # NUMPY IMAGE (.npy)
+    # NUMPY IMAGE
     # ======================================================
 
     elif suffix == ".npy":
@@ -90,7 +98,14 @@ def load_image(filename):
     # PNG / JPG IMAGE
     # ======================================================
 
-    elif suffix in [".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"]:
+    elif suffix in [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".bmp",
+        ".tif",
+        ".tiff",
+    ]:
 
         image = imageio.imread(filename)
 
@@ -104,14 +119,15 @@ def load_image(filename):
         return image
 
     # ======================================================
-    # UNSUPPORTED FORMAT
+    # Unsupported
     # ======================================================
 
     else:
 
         raise ValueError(
             f"Unsupported image format: {suffix}\n"
-            "Supported formats: .fits, .npy, .png, .jpg, .jpeg, .bmp, .tif"
+            "Supported formats: "
+            ".fits, .npy, .png, .jpg, .jpeg, .bmp, .tif"
         )
 # --------------------------------------------------------
 # Complete Pipeline
@@ -124,17 +140,19 @@ def identify_image(image):
     print("=" * 60)
 
     # ----------------------------------------------------
-    # STEP 1
+    # STEP 1 : Centroid Extraction
     # ----------------------------------------------------
 
     print("\n[1] Centroid Extraction")
 
     centroids = extract_centroids(image)
+
     num_detected = len(centroids)
-    print(f"Detected Stars : {len(centroids)}")
+
+    print(f"Detected Stars : {num_detected}")
 
     # ----------------------------------------------------
-    # STEP 2
+    # STEP 2 : Star Quality Filter
     # ----------------------------------------------------
 
     print("\n[2] Star Quality Filter")
@@ -153,7 +171,7 @@ def identify_image(image):
         return None
 
     # ----------------------------------------------------
-    # STEP 3
+    # STEP 3 : Brightness Filter
     # ----------------------------------------------------
 
     print("\n[3] Brightness Filter")
@@ -171,7 +189,7 @@ def identify_image(image):
         return None
 
     # ----------------------------------------------------
-    # STEP 4
+    # STEP 4 : Unit Vector Generation
     # ----------------------------------------------------
 
     print("\n[4] Unit Vector Generation")
@@ -183,7 +201,7 @@ def identify_image(image):
     print(f"Generated {len(observed_vectors)} vectors")
 
     # ----------------------------------------------------
-    # STEP 5
+    # STEP 5 : Star Identification
     # ----------------------------------------------------
 
     print("\n[5] Star Identification")
@@ -213,7 +231,7 @@ def identify_image(image):
     print(f"Candidate Solutions : {len(candidates)}")
 
     # ----------------------------------------------------
-    # STEP 6
+    # STEP 6 : Polygon Verification
     # ----------------------------------------------------
 
     print("\n[6] Polygon Verification")
@@ -223,7 +241,7 @@ def identify_image(image):
         observed_vectors
     )
 
-    if len(verified) == 0:
+    if verified is None or len(verified) == 0:
 
         print("Polygon verification failed.")
 
@@ -232,7 +250,7 @@ def identify_image(image):
     print("Polygon verification passed.")
 
     # ----------------------------------------------------
-    # STEP 7
+    # STEP 7 : Weighted Voting
     # ----------------------------------------------------
 
     print("\n[7] Weighted Voting")
@@ -250,7 +268,7 @@ def identify_image(image):
     print("Voting complete.")
 
     # ----------------------------------------------------
-    # STEP 8
+    # STEP 8 : RANSAC Verification
     # ----------------------------------------------------
 
     print("\n[8] RANSAC Verification")
@@ -269,7 +287,7 @@ def identify_image(image):
     print("RANSAC passed.")
 
     # ----------------------------------------------------
-    # STEP 9
+    # STEP 9 : Confidence
     # ----------------------------------------------------
 
     print("\n[9] Confidence Estimation")
@@ -281,7 +299,7 @@ def identify_image(image):
     print(f"Confidence : {confidence:.2f}%")
 
     # ----------------------------------------------------
-    # STEP 10
+    # STEP 10 : QUEST
     # ----------------------------------------------------
 
     print("\n[10] QUEST Attitude Estimation")
@@ -295,21 +313,17 @@ def identify_image(image):
 
     print(f"Roll  : {best['roll']:.4f} deg")
     print(f"Pitch : {best['pitch']:.4f} deg")
-    print(
-    f"Yaw   : {best['yaw']:.4f} deg"
-)
+    print(f"Yaw   : {best['yaw']:.4f} deg")
 
-# ----------------------------------------------------
-# STEP 11
-# IDENTIFICATION ACCURACY
-# ----------------------------------------------------
-
+    # ----------------------------------------------------
+    # STEP 11 : Identification Accuracy
+    # ----------------------------------------------------
 
     identification_accuracy(
-    detected=num_detected,
-    filtered=len(centroids),
-    matched=len(best["catalog_ids"]),
-    correct=len(best["catalog_ids"])   # Simulator ground truth
+        detected=num_detected,
+        filtered=len(centroids),
+        matched=len(best["catalog_ids"]),
+        correct=len(best["catalog_ids"])   # Replace later with ground truth for automated tests
     )
 
     return best, centroids
@@ -317,22 +331,51 @@ def identify_image(image):
 # Print Results
 # --------------------------------------------------------
 
-def print_results(result):
+def print_results(result, centroids):
 
     print("\n" + "=" * 60)
     print("FINAL STAR IDENTIFICATION")
     print("=" * 60)
 
-    print("\nMatched Stars\n")
+    print("\nIDENTIFIED STARS\n")
 
     for obs, cat in zip(
         result["observed_indices"],
         result["catalog_ids"],
     ):
 
-        print(
-            f"Observed Star {obs + 1:2d}  -->  Catalog Star {cat}"
-        )
+        print("=" * 60)
+
+        # -----------------------------
+        # Observed centroid
+        # -----------------------------
+
+        x = centroids[obs]["x"]
+        y = centroids[obs]["y"]
+
+        print(f"Observed Star      : {obs + 1}")
+        print(f"Centroid           : ({x:.2f}, {y:.2f})")
+
+        # -----------------------------
+        # Catalog information
+        # -----------------------------
+
+        print(f"Catalog Star ID    : {cat}")
+
+        if 0 <= int(cat) < len(catalog):
+
+            row = catalog.iloc[int(cat)]
+
+            print(f"Designation        : {row['designation']}")
+            print(f"RA                 : {row['ra']:.6f} deg")
+            print(f"Dec                : {row['dec']:.6f} deg")
+            print(f"K Magnitude        : {row['k_m']:.3f}")
+
+        else:
+
+            print("Catalog entry not found.")
+
+    print("\n" + "=" * 60)
 
     # ----------------------------------------------------
     # Geometry
@@ -341,23 +384,23 @@ def print_results(result):
     if "residual" in result:
 
         print(
-            f"\nPolygon Residual : {result['residual']:.6f} deg"
+            f"Polygon Residual   : {result['residual']:.6f} deg"
         )
 
     if "mean_residual" in result:
 
         print(
-            f"RANSAC Residual  : {result['mean_residual']:.6f} deg"
+            f"RANSAC Residual    : {result['mean_residual']:.6f} deg"
         )
 
     # ----------------------------------------------------
-    # Voting
+    # Vote
     # ----------------------------------------------------
 
     if "normalized_vote" in result:
 
         print(
-            f"Vote Weight      : {result['normalized_vote']:.3f}"
+            f"Vote Weight        : {result['normalized_vote']:.3f}"
         )
 
     # ----------------------------------------------------
@@ -367,7 +410,7 @@ def print_results(result):
     if "confidence" in result:
 
         print(
-            f"Confidence       : {result['confidence']:.2f}%"
+            f"Confidence         : {result['confidence']:.2f}%"
         )
 
     # ----------------------------------------------------
@@ -393,20 +436,18 @@ def print_results(result):
         print("\nAttitude")
 
         print(
-            f"Roll  : {result['roll']:.4f} deg"
+            f"Roll               : {result['roll']:.4f} deg"
         )
 
         print(
-            f"Pitch : {result['pitch']:.4f} deg"
+            f"Pitch              : {result['pitch']:.4f} deg"
         )
 
         print(
-            f"Yaw   : {result['yaw']:.4f} deg"
+            f"Yaw                : {result['yaw']:.4f} deg"
         )
 
     print("\nIdentification Successful.")
-
-
 # --------------------------------------------------------
 # Command Line Interface
 # --------------------------------------------------------
@@ -420,7 +461,7 @@ def main():
     parser.add_argument(
         "image",
         type=str,
-        help="Input SWIR image"
+        help="Input SWIR image (.fits/.png/.jpg/.npy)"
     )
 
     args = parser.parse_args()
@@ -435,49 +476,130 @@ def main():
 
     start_time = time.perf_counter()
 
+    # ----------------------------------------------------
+    # Load image
+    # ----------------------------------------------------
+
     image = load_image(image_path)
 
     Path("results").mkdir(exist_ok=True)
-    prepared = np.clip(image,0,255).astype(np.uint8)
-    cv2.imwrite("results/prepared_image.png", prepared)
-    print("Prepared image saved : results/prepared_image.png")
+
+    prepared = np.clip(image, 0, 255).astype(np.uint8)
+
+    cv2.imwrite(
+        "results/prepared_image.png",
+        prepared
+    )
+
+    print(
+        "Prepared image saved : results/prepared_image.png"
+    )
+
+    # ----------------------------------------------------
+    # Run identification pipeline
+    # ----------------------------------------------------
 
     result = identify_image(image)
 
     if result is None:
+
         print("\nIdentification Failed.")
-        print(f"\nExecution Time : {time.perf_counter()-start_time:.4f} sec")
+
+        elapsed = time.perf_counter() - start_time
+
+        print(
+            f"\nExecution Time : {elapsed:.4f} sec"
+        )
+
         return
 
     result, centroids = result
 
-    detected = cv2.cvtColor(prepared, cv2.COLOR_GRAY2BGR)
-    for star in centroids:
-        cv2.circle(detected,(int(star["x"]),int(star["y"])),5,(0,255,0),1)
-    cv2.imwrite("results/detected_stars.png",detected)
-    print("Detected stars image saved : results/detected_stars.png")
+    # ----------------------------------------------------
+    # Draw detected stars
+    # ----------------------------------------------------
 
+    detected = cv2.cvtColor(
+        prepared,
+        cv2.COLOR_GRAY2BGR
+    )
+
+    for star in centroids:
+
+        cv2.circle(
+            detected,
+            (int(star["x"]), int(star["y"])),
+            5,
+            (0, 255, 0),
+            1
+        )
+
+    cv2.imwrite(
+        "results/detected_stars.png",
+        detected
+    )
+
+    print(
+        "Detected stars image saved : results/detected_stars.png"
+    )
+
+    # ----------------------------------------------------
+    # Print identification results
+    # ----------------------------------------------------
+
+    print_results(
+        result,
+        centroids
+    )
+
+    # ----------------------------------------------------
+    # Draw identified stars
+    # ----------------------------------------------------
+
+    identified = detected.copy()
+
+    for obs, cat in zip(
+        result["observed_indices"],
+        result["catalog_ids"]
+    ):
+
+        x = int(centroids[obs]["x"])
+        y = int(centroids[obs]["y"])
+
+        cv2.circle(
+            identified,
+            (x, y),
+            8,
+            (255, 0, 0),
+            2
+        )
+
+        cv2.putText(
+            identified,
+            str(cat),
+            (x + 8, y - 8),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.45,
+            (0, 0, 255),
+            1,
+            cv2.LINE_AA
+        )
+
+    cv2.imwrite(
+        "results/identified_stars.png",
+        identified
+    )
+
+    print(
+        "Final identification image saved : results/identified_stars.png"
+    )
 
     elapsed = time.perf_counter() - start_time
 
-    if result is None:
+    print(
+        f"\nExecution Time : {elapsed:.4f} sec"
+    )
 
-        print("\nIdentification Failed.")
-        print(f"\nExecution Time : {elapsed:.4f} sec")
-
-        return
-
-    print_results(result)
-
-    identified = detected.copy()
-    for obs,cat in zip(result["observed_indices"],result["catalog_ids"]):
-        x=int(centroids[obs]["x"]); y=int(centroids[obs]["y"])
-        cv2.circle(identified,(x,y),8,(255,0,0),2)
-        cv2.putText(identified,str(cat),(x+8,y-8),cv2.FONT_HERSHEY_SIMPLEX,0.45,(0,0,255),1,cv2.LINE_AA)
-    cv2.imwrite("results/identified_stars.png",identified)
-    print("Final identification image saved : results/identified_stars.png")
-
-    print(f"\nExecution Time : {elapsed:.4f} sec")
 
 # --------------------------------------------------------
 
